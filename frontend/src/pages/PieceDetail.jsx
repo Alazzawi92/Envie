@@ -4,6 +4,7 @@ import api from '../services/api';
 import { useApi } from '../hooks/useApi';
 import { useAuth } from '../context/AuthContext';
 import MouvementForm from '../components/MouvementForm';
+import EtiquetteModal from '../components/EtiquetteModal';
 import styles from './PieceDetail.module.css';
 
 // Valeurs initiales du formulaire pour une nouvelle pièce
@@ -54,7 +55,8 @@ export default function PieceDetail() {
   const [editMode,   setEditMode]  = useState(isNew);
 
   // Contrôle l'affichage des modales
-  const [showMvtForm, setShowMvtForm] = useState(false);
+  const [showMvtForm,    setShowMvtForm]    = useState(false);
+  const [showEtiquette,  setShowEtiquette]  = useState(false);
 
   // ── Chargement de la pièce existante ─────────────────────────────────────
   useEffect(() => {
@@ -186,6 +188,9 @@ export default function PieceDetail() {
             <>
               <button className="btn btn-primary" onClick={() => setShowMvtForm(true)}>
                 + Mouvement
+              </button>
+              <button className="btn btn-secondary" onClick={() => setShowEtiquette(true)}>
+                🏷 Étiquette
               </button>
               <button className="btn btn-secondary" onClick={() => setEditMode(true)}>
                 ✏ Modifier
@@ -488,6 +493,14 @@ export default function PieceDetail() {
             setShowMvtForm(false);
             await reloadApresMovement();
           }}
+        />
+      )}
+
+      {/* ── Modale étiquette QR code ─────────────────────────────────────── */}
+      {showEtiquette && (
+        <EtiquetteModal
+          piece={piece}
+          onClose={() => setShowEtiquette(false)}
         />
       )}
     </div>
