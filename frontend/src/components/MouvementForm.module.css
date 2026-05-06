@@ -1,0 +1,386 @@
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100; padding: 16px;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+  box-shadow: 0 12px 48px rgba(0,0,0,.25);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.header h2 { font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+
+.pieceLabel { font-size: 13px; color: #6b7280; }
+
+.close {
+  background: none; border: none; font-size: 24px;
+  cursor: pointer; color: #6b7280; line-height: 1; flex-shrink: 0;
+}
+.close:hover { color: #111; }
+
+.fieldset {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.fieldset legend {
+  font-weight: 600;
+  font-size: 13px;
+  padding: 0 6px;
+  color: #374151;
+}
+
+/* ── Entrée / Sortie ── */
+.directionRow {
+  display: flex;
+  gap: 12px;
+}
+
+.dirBtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: #6b7280;
+  transition: border-color .15s, background .15s, color .15s;
+}
+
+.dirBtn input { display: none; }
+
+.dirBtn:hover { border-color: #93c5fd; color: #1e40af; }
+
+.dirBtnEntree {
+  border-color: #10b981;
+  background: #f0fdf4;
+  color: #065f46;
+}
+
+.dirBtnSortie {
+  border-color: #ef4444;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.dirIcon { font-size: 18px; }
+
+/* ── Neuf / Occasion ── */
+.typeRow {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.typeCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+.typeCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.typeCard input[type="checkbox"] {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.typeCard:hover { border-color: #93c5fd; }
+
+.typeCardActive {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.typeTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.prixTag {
+  display: inline-block;
+  font-size: 13px;
+  color: #9ca3af;
+  background: #f3f4f6;
+  border-radius: 6px;
+  padding: 2px 8px;
+  transition: background .15s, color .15s;
+}
+
+.prixTagActive {
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.qteInline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.qteInline label { font-size: 12px; font-weight: 500; color: #374151; }
+.qteInline input { width: 80px; }
+
+/* ── Stock info ── */
+.stockInfo {
+  display: flex;
+  gap: 20px;
+  font-size: 13px;
+  color: #6b7280;
+  padding: 8px 0 0;
+  flex-wrap: wrap;
+}
+
+.stockInfo strong { color: #111827; }
+
+/* ── Grilles ── */
+.grid3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .directionRow { flex-direction: column; }
+  .typeRow      { flex-direction: column; }
+  .grid3        { grid-template-columns: 1fr; }
+}
+
+/* ── Recherche de pièce ── */
+.pieceSearch { margin-bottom: 4px; }
+
+.pieceList {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.pieceItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #f3f4f6;
+  cursor: pointer;
+  text-align: left;
+  transition: background .1s;
+}
+.pieceItem:last-child { border-bottom: none; }
+.pieceItem:hover { background: #f0f9ff; }
+
+.pieceItemCode {
+  font-weight: 700;
+  font-size: 13px;
+  color: #2563eb;
+  flex-shrink: 0;
+  min-width: 70px;
+}
+
+.pieceItemDes {
+  font-size: 13px;
+  color: #111827;
+  flex: 1;
+}
+
+.pieceItemAtelier {
+  font-size: 12px;
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+.pieceVide {
+  font-size: 13px;
+  color: #9ca3af;
+  padding: 8px 0;
+  margin-bottom: 16px;
+}
+
+.changePiece {
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-size: 12px;
+  cursor: pointer;
+  margin-left: 8px;
+  text-decoration: underline;
+  padding: 0;
+}
+.changePiece:hover { color: #1d4ed8; }
+
+/* ── Type de sortie ── */
+.typeSortieRow {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.typeSortieBtn {
+  flex: 1;
+  min-width: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 10px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #6b7280;
+  transition: border-color .15s, background .15s, color .15s;
+  white-space: nowrap;
+}
+
+.typeSortieBtn input { display: none; }
+
+.typeSortieBtn:hover { border-color: #93c5fd; color: #1e40af; }
+
+.typeSortieBtnActive {
+  border-color: #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.typeSortieIcon { font-size: 16px; }
+
+.typeSortieFields {
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .typeSortieRow { flex-direction: column; }
+  .grid2         { grid-template-columns: 1fr; }
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+/* ── Remplacement physique ── */
+.remplacementCheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+.remplacementCheck input { width: auto; cursor: pointer; }
+.remplacementCheck:has(input:checked) {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+/* ── Confirmation sortie ── */
+.confirmBody {
+  margin-bottom: 20px;
+}
+
+.confirmPiece {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 16px;
+}
+
+.confirmGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.confirmRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: #374151;
+  padding: 10px 14px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+}
+
+.confirmQte {
+  font-size: 18px;
+  font-weight: 700;
+  color: #dc2626;
+}
+
+.confirmReste {
+  color: #6b7280;
+  font-size: 13px;
+  margin-left: auto;
+}
+
+.confirmRemplacement {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e40af;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 8px 14px;
+}
