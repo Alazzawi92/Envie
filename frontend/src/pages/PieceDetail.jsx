@@ -10,6 +10,7 @@ import styles from './PieceDetail.module.css';
 const EMPTY = {
   designation: '', reference_fournisseur: '',
   atelier_id: '', marque_id: '', stock_mini: 0,
+  emplacement_physique: '',
 };
 
 export default function PieceDetail() {
@@ -76,6 +77,7 @@ export default function PieceDetail() {
           stock_mini:            p.stock_mini,
           prix_neuf:             p.prix_neuf,
           prix_occasion:         p.prix_occasion,
+          emplacement_physique:  p.emplacement_physique || '',
         });
         setHasNeuf(Number(p.prix_neuf) > 0 || p.stock_neuf > 0);
         setHasOcc(Number(p.prix_occasion) > 0 || p.stock_occasion > 0);
@@ -133,6 +135,7 @@ export default function PieceDetail() {
         stock_mini:            p.stock_mini,
         prix_neuf:             p.prix_neuf,
         prix_occasion:         p.prix_occasion,
+        emplacement_physique:  p.emplacement_physique || '',
       });
       setHasNeuf(Number(p.prix_neuf) > 0 || p.stock_neuf > 0);
       setHasOcc(Number(p.prix_occasion) > 0 || p.stock_occasion > 0);
@@ -274,6 +277,16 @@ export default function PieceDetail() {
                 readOnly={!editMode}
                 style={editMode ? undefined : readonlyStyle}
                 onChange={e => set('stock_mini', parseInt(e.target.value))}
+              />
+            </div>
+            <div className="form-group">
+              <label>Emplacement physique</label>
+              <input
+                placeholder="ex: Étagère A3, Armoire 2…"
+                value={form.emplacement_physique}
+                readOnly={!editMode}
+                style={editMode ? undefined : readonlyStyle}
+                onChange={e => set('emplacement_physique', e.target.value)}
               />
             </div>
           </div>

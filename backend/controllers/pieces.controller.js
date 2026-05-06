@@ -93,7 +93,7 @@ exports.create = async (req, res) => {
     designation, reference_fournisseur,
     atelier_id, marque_id, stock_mini,
     stock_neuf, stock_occasion,
-    prix_neuf, prix_occasion,
+    prix_neuf, prix_occasion, emplacement_physique,
   } = req.body;
 
   // Les 2 champs obligatoires
@@ -130,19 +130,20 @@ exports.create = async (req, res) => {
   const [result] = await db.query(
     `INSERT INTO pieces
       (code_piece, designation, reference_fournisseur, atelier_id, marque_id,
-       stock_mini, stock_neuf, stock_occasion, prix_neuf, prix_occasion)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       stock_mini, stock_neuf, stock_occasion, prix_neuf, prix_occasion, emplacement_physique)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       code_piece,
       designation.trim(),
-      reference_fournisseur || null, // null si non renseigné
+      reference_fournisseur || null,
       atelier_id,
-      marque_id || null,             // null si aucune marque sélectionnée
+      marque_id || null,
       stock_mini || 0,
       stock_neuf || 0,
       stock_occasion || 0,
       prix_neuf || 0,
       prix_occasion || 0,
+      emplacement_physique || null,
     ]
   );
 
@@ -174,7 +175,7 @@ exports.update = async (req, res) => {
   const {
     designation, reference_fournisseur,
     atelier_id, marque_id, stock_mini,
-    prix_neuf, prix_occasion,
+    prix_neuf, prix_occasion, emplacement_physique,
   } = req.body;
 
   // Récupère les valeurs actuelles pour comparer avant modification
@@ -191,6 +192,7 @@ exports.update = async (req, res) => {
     stock_mini:            'Stock minimum',
     prix_neuf:             'Prix neuf',
     prix_occasion:         'Prix occasion',
+    emplacement_physique:  'Emplacement physique',
   };
 
   // Valeurs normalisées (même type) pour comparaison fiable
@@ -202,6 +204,7 @@ exports.update = async (req, res) => {
     stock_mini:            Number(stock_mini) || 0,
     prix_neuf:             Number(prix_neuf)  || 0,
     prix_occasion:         Number(prix_occasion) || 0,
+    emplacement_physique:  emplacement_physique || null,
   };
 
   // Détecte les champs qui ont changé et les insère dans pieces_historique
@@ -236,12 +239,13 @@ exports.update = async (req, res) => {
     `UPDATE pieces SET
       designation=?, reference_fournisseur=?,
       atelier_id=?, marque_id=?, stock_mini=?,
-      prix_neuf=?, prix_occasion=?
+      prix_neuf=?, prix_occasion=?, emplacement_physique=?
      WHERE id=?`,
     [
       designation, reference_fournisseur || null,
       atelier_id, marque_id || null, stock_mini || 0,
       prix_neuf || 0, prix_occasion || 0,
+      emplacement_physique || null,
       req.params.id,
     ]
   );
