@@ -17,7 +17,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const loginLimiter = rateLimit({
   windowMs: 8 * 60 * 60 * 1000,
-  max: 10,
+  max: 200,
   message: { message: 'Trop de tentatives de connexion. Réessayez dans 8 heures.' },
   standardHeaders: true,
   legacyHeaders: false,

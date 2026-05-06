@@ -28,6 +28,7 @@ exports.list = async (req, res) => {
       ad.nom AS atelier_demandeur_nom,  -- nom de l'atelier destinataire
       mv.destinataire_nom,              -- nom libre de la personne destinataire (sortie rapide)
       mv.commentaire,
+      mv.remplacement_physique,
       mv.type_sortie, mv.sortie_demandeur, mv.sortie_nom_client,
       mv.sortie_tel_client, mv.sortie_num_dossier, mv.sortie_num_fap,
       mv.created_at

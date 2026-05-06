@@ -3,6 +3,7 @@ import api from '../services/api';
 import { useApi } from '../hooks/useApi';
 import { Link } from 'react-router-dom';
 import { exportCsv } from '../services/exportCsv';
+import MouvementDetailModal from '../components/MouvementDetailModal';
 
 export default function Mouvements() {
   // Chargement de la liste des ateliers pour le filtre
@@ -15,6 +16,9 @@ export default function Mouvements() {
 
   // Filtre par atelier (vide = tous les ateliers)
   const [atelier_id, setAtelier] = useState('');
+
+  // Mouvement sélectionné pour la modale de détail
+  const [selected, setSelected] = useState(null);
 
   // Pagination : offset = index du premier élément affiché
   const [offset, setOffset] = useState(0);
@@ -86,6 +90,9 @@ export default function Mouvements() {
       {error   && <div className="alert alert-error">{error}</div>}
       {loading && <p>Chargement…</p>}
 
+      {/* Modale de détail d'un mouvement */}
+      <MouvementDetailModal mvt={selected} onClose={() => setSelected(null)} />
+
       {!loading && (
         <>
           <div className="card">
@@ -108,13 +115,18 @@ export default function Mouvements() {
                   {mouvements.length === 0
                     ? <tr><td colSpan={9} style={{ color: '#9ca3af', textAlign: 'center' }}>Aucun mouvement</td></tr>
                     : mouvements.map(m => (
-                      <tr key={m.id}>
+                      <tr key={m.id}
+                        onClick={() => setSelected(m)}
+                        style={{ cursor: 'pointer' }}
+                        title="Cliquer pour voir les détails"
+                      >
                         <td style={{ whiteSpace: 'nowrap' }}>
                           {new Date(m.date_mouvement).toLocaleString('fr-FR')}
                         </td>
                         <td>
-                          {/* Lien vers la fiche de la pièce concernée */}
-                          <Link to={`/pieces/${m.piece_id}`}>
+                          {/* Clic sur la pièce ne propage pas vers la ligne */}
+                          <Link to={`/pieces/${m.piece_id}`}
+                            onClick={e => e.stopPropagation()}>
                             {m.code_piece}<br />
                             <small style={{ color: '#6b7280' }}>{m.designation}</small>
                           </Link>
