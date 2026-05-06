@@ -41,3 +41,14 @@
 }
 
 .empty { color: #9ca3af; font-size: 13px; }
+
+.chartsRow {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .chartsRow { flex-direction: column; }
+}

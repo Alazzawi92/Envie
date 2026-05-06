@@ -12,12 +12,17 @@ export default function Pieces() {
   const navigate   = useNavigate();
 
   const { data: ateliers } = useApi('/ateliers');
+  const { data: marques  } = useApi('/marques');
 
   const [filters, setFilters] = useState({
     search:     '',
     atelier_id: '',
-    alerte:     '',
+    marque_id:  '',
+    etat_stock: '',
   });
+
+  const hasFilters = filters.search || filters.atelier_id || filters.marque_id || filters.etat_stock;
+  const resetFilters = () => setFilters({ search: '', atelier_id: '', marque_id: '', etat_stock: '' });
 
   // Tri : colonne active + direction
   const [sort, setSort] = useState({ col: 'designation', dir: 'asc' });
@@ -32,7 +37,8 @@ export default function Pieces() {
       const params = {};
       if (filters.search)     params.search     = filters.search;
       if (filters.atelier_id) params.atelier_id = filters.atelier_id;
-      if (filters.alerte)     params.alerte     = filters.alerte;
+      if (filters.marque_id)  params.marque_id  = filters.marque_id;
+      if (filters.etat_stock) params.etat_stock = filters.etat_stock;
       const { data } = await api.get('/pieces', { params });
       setPieces(data);
     } catch (e) {
@@ -126,24 +132,39 @@ export default function Pieces() {
           placeholder="Rechercher (code, désignation, référence…)"
           value={filters.search}
           onChange={e => setFilters(f => ({ ...f, search: e.target.value }))}
-          style={{ maxWidth: 340 }}
+          style={{ maxWidth: 300 }}
         />
         <select
           value={filters.atelier_id}
           onChange={e => setFilters(f => ({ ...f, atelier_id: e.target.value }))}
-          style={{ width: 160 }}
+          style={{ width: 150 }}
         >
           <option value="">Tous les ateliers</option>
           {ateliers?.map(a => <option key={a.id} value={a.id}>{a.nom}</option>)}
         </select>
         <select
-          value={filters.alerte}
-          onChange={e => setFilters(f => ({ ...f, alerte: e.target.value }))}
-          style={{ width: 160 }}
+          value={filters.marque_id}
+          onChange={e => setFilters(f => ({ ...f, marque_id: e.target.value }))}
+          style={{ width: 150 }}
+        >
+          <option value="">Toutes les marques</option>
+          {marques?.map(m => <option key={m.id} value={m.id}>{m.nom}</option>)}
+        </select>
+        <select
+          value={filters.etat_stock}
+          onChange={e => setFilters(f => ({ ...f, etat_stock: e.target.value }))}
+          style={{ width: 150 }}
         >
           <option value="">Tous les stocks</option>
-          <option value="1">Alertes uniquement</option>
+          <option value="rupture">🔴 Rupture (stock = 0)</option>
+          <option value="alerte">🟠 Alerte (stock ≤ mini)</option>
+          <option value="disponible">🟢 Disponible (stock &gt; mini)</option>
         </select>
+        {hasFilters && (
+          <button className="btn btn-secondary btn-sm" onClick={resetFilters}>
+            ✕ Effacer
+          </button>
+        )}
       </div>
 
       {error   && <div className="alert alert-error">{error}</div>}

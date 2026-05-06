@@ -14,8 +14,14 @@ export default function Mouvements() {
   const [loading,    setLoading] = useState(true);
   const [error,      setError]   = useState('');
 
-  // Filtre par atelier (vide = tous les ateliers)
-  const [atelier_id, setAtelier] = useState('');
+  // Filtres
+  const [atelier_id,     setAtelier]  = useState('');
+  const [utilisateur_id, setUser]     = useState('');
+  const [date_debut,     setDateDeb]  = useState('');
+  const [date_fin,       setDateFin]  = useState('');
+
+  // Liste des utilisateurs ayant fait des mouvements (pour le sélecteur)
+  const [utilisateurs, setUtilisateurs] = useState([]);
 
   // Mouvement sélectionné pour la modale de détail
   const [selected, setSelected] = useState(null);
@@ -24,16 +30,25 @@ export default function Mouvements() {
   const [offset, setOffset] = useState(0);
   const LIMIT = 50; // nombre de mouvements par page
 
+  // ── Chargement de la liste des utilisateurs (une seule fois) ─────────────
+  useEffect(() => {
+    api.get('/mouvements/utilisateurs')
+      .then(r => setUtilisateurs(r.data))
+      .catch(() => {});
+  }, []);
+
   // ── Chargement des mouvements ─────────────────────────────────────────────
   const load = async (off = 0) => {
     setLoading(true); setError('');
     try {
       const params = { limit: LIMIT, offset: off };
-      // Ajoute le filtre atelier si sélectionné
-      if (atelier_id) params.atelier_id = atelier_id;
+      if (atelier_id)     params.atelier_id     = atelier_id;
+      if (utilisateur_id) params.utilisateur_id = utilisateur_id;
+      if (date_debut)     params.date_debut     = date_debut;
+      if (date_fin)       params.date_fin       = date_fin;
       const { data } = await api.get('/mouvements', { params });
       setMvts(data);
-      setOffset(off); // mémorise l'offset courant pour la pagination
+      setOffset(off);
     } catch (e) {
       setError(e.response?.data?.message || 'Erreur');
     } finally {
@@ -41,8 +56,8 @@ export default function Mouvements() {
     }
   };
 
-  // Recharge depuis le début quand le filtre atelier change
-  useEffect(() => { load(0); }, [atelier_id]);
+  // Recharge depuis le début quand un filtre change
+  useEffect(() => { load(0); }, [atelier_id, utilisateur_id, date_debut, date_fin]);
 
   // ── Export CSV ─────────────────────────────────────────────────────────────
   const handleExport = () => {
@@ -79,12 +94,43 @@ export default function Mouvements() {
         </button>
       </div>
 
-      {/* Filtre par atelier */}
-      <div className="card" style={{ display: 'flex', gap: 12, marginBottom: 16, padding: '14px 16px' }}>
-        <select value={atelier_id} onChange={e => setAtelier(e.target.value)} style={{ width: 200 }}>
-          <option value="">Tous les ateliers</option>
-          {ateliers?.map(a => <option key={a.id} value={a.id}>{a.nom}</option>)}
-        </select>
+      {/* ── Filtres ─────────────────────────────────────────────────────────── */}
+      <div className="card" style={{ display: 'flex', gap: 12, marginBottom: 16, padding: '14px 16px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <label style={{ fontSize: 12, color: '#6b7280', fontWeight: 500 }}>Atelier</label>
+          <select value={atelier_id} onChange={e => setAtelier(e.target.value)} style={{ width: 160 }}>
+            <option value="">Tous</option>
+            {ateliers?.map(a => <option key={a.id} value={a.id}>{a.nom}</option>)}
+          </select>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <label style={{ fontSize: 12, color: '#6b7280', fontWeight: 500 }}>Utilisateur</label>
+          <select value={utilisateur_id} onChange={e => setUser(e.target.value)} style={{ width: 180 }}>
+            <option value="">Tous</option>
+            {utilisateurs.map(u => <option key={u.id} value={u.id}>{u.nom}</option>)}
+          </select>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <label style={{ fontSize: 12, color: '#6b7280', fontWeight: 500 }}>Du</label>
+          <input type="date" value={date_debut} onChange={e => setDateDeb(e.target.value)} style={{ width: 150 }} />
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <label style={{ fontSize: 12, color: '#6b7280', fontWeight: 500 }}>Au</label>
+          <input type="date" value={date_fin} onChange={e => setDateFin(e.target.value)} style={{ width: 150 }} />
+        </div>
+
+        {/* Bouton reset — visible seulement si au moins un filtre est actif */}
+        {(atelier_id || utilisateur_id || date_debut || date_fin) && (
+          <button className="btn btn-secondary btn-sm" style={{ alignSelf: 'flex-end' }}
+            onClick={() => { setAtelier(''); setUser(''); setDateDeb(''); setDateFin(''); }}>
+            ✕ Effacer
+          </button>
+        )}
+
       </div>
 
       {error   && <div className="alert alert-error">{error}</div>}

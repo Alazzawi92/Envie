@@ -5,6 +5,7 @@ const auth = require('../middleware/auth');
 const validate = require('../middleware/validate');
 
 router.get('/', auth, ctrl.list);
+router.get('/utilisateurs', auth, ctrl.listUtilisateurs);
 
 router.post('/', auth,
   body('piece_id').isInt({ min: 1 }).withMessage('piece_id doit être un entier positif'),

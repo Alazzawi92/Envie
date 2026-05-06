@@ -9,7 +9,7 @@ const db = require('../config/db');
 //   ?limit=50&offset=0  → pagination (50 par page, page 1)
 // ─────────────────────────────────────────────────────────────────────────────
 exports.list = async (req, res) => {
-  const { piece_id, atelier_id, limit = 100, offset = 0 } = req.query;
+  const { piece_id, atelier_id, utilisateur_id, date_debut, date_fin, limit = 100, offset = 0 } = req.query;
 
   // Requête avec toutes les jointures nécessaires pour afficher les informations lisibles
   // (noms au lieu d'identifiants numériques)
@@ -42,16 +42,38 @@ exports.list = async (req, res) => {
   const params = [];
 
   // Filtre sur une pièce précise (utilisé dans la fiche pièce)
-  if (piece_id)   { sql += ' AND mv.piece_id = ?';  params.push(piece_id); }
+  if (piece_id)       { sql += ' AND mv.piece_id = ?';       params.push(piece_id); }
 
   // Filtre sur un atelier (filtre via la table pieces)
-  if (atelier_id) { sql += ' AND p.atelier_id = ?'; params.push(atelier_id); }
+  if (atelier_id)     { sql += ' AND p.atelier_id = ?';      params.push(atelier_id); }
+
+  // Filtre sur un utilisateur précis
+  if (utilisateur_id) { sql += ' AND mv.utilisateur_id = ?'; params.push(utilisateur_id); }
+
+  // Filtre par plage de dates (date_debut et date_fin sont au format YYYY-MM-DD)
+  if (date_debut)     { sql += ' AND mv.date_mouvement >= ?'; params.push(date_debut + ' 00:00:00'); }
+  if (date_fin)       { sql += ' AND mv.date_mouvement <= ?'; params.push(date_fin   + ' 23:59:59'); }
 
   // Tri du plus récent au plus ancien + pagination
   sql += ' ORDER BY mv.date_mouvement DESC LIMIT ? OFFSET ?';
   params.push(Math.min(parseInt(limit) || 100, 1000), parseInt(offset) || 0);
 
   const [rows] = await db.query(sql, params);
+  res.json(rows);
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GET /api/mouvements/utilisateurs
+// Retourne la liste des utilisateurs ayant saisi au moins un mouvement
+// Utilisé pour le filtre "par utilisateur" sur la page Mouvements
+// ─────────────────────────────────────────────────────────────────────────────
+exports.listUtilisateurs = async (req, res) => {
+  const [rows] = await db.query(`
+    SELECT DISTINCT u.id, CONCAT(u.prenom, ' ', u.nom) AS nom
+    FROM mouvements mv
+    JOIN utilisateurs u ON u.id = mv.utilisateur_id
+    ORDER BY nom
+  `);
   res.json(rows);
 };
 

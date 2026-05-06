@@ -1,11 +1,11 @@
-// Hook GET générique pour charger les données du dashboard
 import { useApi } from '../hooks/useApi';
-
-// Link pour les liens cliquables vers les fiches pièces
 import { Link } from 'react-router-dom';
-
 import { exportCsv } from '../services/exportCsv';
 import styles from './Dashboard.module.css';
+import {
+  BarChart, Bar, LineChart, Line,
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
+} from 'recharts';
 
 // ── Composant carte de statistique ───────────────────────────────────────────
 // Affiche un chiffre clé avec un label et une barre colorée en haut
@@ -28,7 +28,7 @@ export default function Dashboard() {
   if (error)   return <div className="alert alert-error">{error}</div>;
 
   // Déstructuration des 4 sections retournées par l'API
-  const { totaux, par_atelier, derniers_mouvements, dernieres_modifications } = data;
+  const { totaux, par_atelier, derniers_mouvements, dernieres_modifications, evolution, top_sorties } = data;
 
   const date = new Date().toISOString().slice(0, 10);
 
@@ -77,6 +77,63 @@ export default function Dashboard() {
             : '—'}
           color="#8b5cf6"
         />
+      </div>
+
+      {/* ── Graphiques ───────────────────────────────────────────────────── */}
+      <div className={styles.chartsRow}>
+
+        {/* Évolution des mouvements sur 30 jours */}
+        <div className="card" style={{ flex: 2, minWidth: 0 }}>
+          <h2 className={styles.sectionTitle}>Mouvements — 30 derniers jours</h2>
+          {evolution?.length === 0
+            ? <p style={{ color: '#9ca3af', fontSize: 14 }}>Aucun mouvement sur cette période.</p>
+            : (
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={evolution.map(e => ({
+                  jour: new Date(e.jour).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
+                  Entrées: Number(e.entrees),
+                  Sorties: Number(e.sorties),
+                }))} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                  <XAxis dataKey="jour" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
+                  <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+                  <Tooltip />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Bar dataKey="Entrées" fill="#10b981" radius={[3,3,0,0]} />
+                  <Bar dataKey="Sorties" fill="#ef4444" radius={[3,3,0,0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )
+          }
+        </div>
+
+        {/* Top 10 pièces les plus sorties */}
+        <div className="card" style={{ flex: 1, minWidth: 0 }}>
+          <h2 className={styles.sectionTitle}>Top pièces sorties (30j)</h2>
+          {top_sorties?.length === 0
+            ? <p style={{ color: '#9ca3af', fontSize: 14 }}>Aucune sortie sur cette période.</p>
+            : (
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart
+                  layout="vertical"
+                  data={top_sorties.map(p => ({
+                    nom: p.code_piece,
+                    title: p.designation,
+                    Sorties: Number(p.total_sorties),
+                  }))}
+                  margin={{ top: 4, right: 16, left: 0, bottom: 0 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" horizontal={false} />
+                  <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
+                  <YAxis dataKey="nom" type="category" tick={{ fontSize: 11 }} width={64} />
+                  <Tooltip formatter={(v, n, props) => [v, props.payload.title]} />
+                  <Bar dataKey="Sorties" fill="#2563eb" radius={[0,3,3,0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )
+          }
+        </div>
+
       </div>
 
       {/* ── Stocks par atelier ───────────────────────────────────────────── */}

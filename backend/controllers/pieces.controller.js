@@ -11,7 +11,7 @@ const db = require('../config/db');
 // ─────────────────────────────────────────────────────────────────────────────
 exports.list = async (req, res) => {
   // Extraction des paramètres de filtrage depuis l'URL
-  const { atelier_id, marque_id, search, alerte } = req.query;
+  const { atelier_id, marque_id, search, alerte, etat_stock } = req.query;
 
   // Requête SQL de base avec jointures pour récupérer les noms d'atelier et de marque
   // et calcul de l'état du stock (disponible / alerte / rupture) via CASE
@@ -50,9 +50,18 @@ exports.list = async (req, res) => {
     params.push(like, like, like);
   }
 
-  // Filtre alerte : ne retourne que les pièces dont le stock total ≤ stock minimum
+  // Filtre alerte (ancien paramètre, conservé pour compatibilité)
   if (alerte === '1') {
     sql += ' AND (p.stock_neuf + p.stock_occasion) <= p.stock_mini';
+  }
+
+  // Filtre par état du stock
+  if (etat_stock === 'rupture') {
+    sql += ' AND (p.stock_neuf + p.stock_occasion) = 0';
+  } else if (etat_stock === 'alerte') {
+    sql += ' AND (p.stock_neuf + p.stock_occasion) > 0 AND (p.stock_neuf + p.stock_occasion) <= p.stock_mini';
+  } else if (etat_stock === 'disponible') {
+    sql += ' AND (p.stock_neuf + p.stock_occasion) > p.stock_mini';
   }
 
   // Tri par atelier puis par désignation pour un affichage cohérent

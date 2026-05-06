@@ -92,6 +92,33 @@ exports.stats = async (req, res) => {
     if (e.code !== 'ER_NO_SUCH_TABLE') throw e;
   }
 
+  // ── Évolution des mouvements sur les 30 derniers jours ───────────────────
+  // Une ligne par jour avec total entrées et total sorties
+  const [evolution] = await db.query(`
+    SELECT
+      DATE(mv.date_mouvement)                                          AS jour,
+      SUM(mv.qte_entree_neuf + mv.qte_entree_occasion)                AS entrees,
+      SUM(mv.qte_sortie_neuf + mv.qte_sortie_occasion)                AS sorties
+    FROM mouvements mv
+    WHERE mv.date_mouvement >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+    GROUP BY jour
+    ORDER BY jour ASC
+  `);
+
+  // ── Top 10 pièces les plus sorties (30 derniers jours) ────────────────────
+  const [top_sorties] = await db.query(`
+    SELECT
+      p.code_piece, p.designation,
+      SUM(mv.qte_sortie_neuf + mv.qte_sortie_occasion) AS total_sorties
+    FROM mouvements mv
+    JOIN pieces p ON p.id = mv.piece_id
+    WHERE mv.date_mouvement >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+      AND (mv.qte_sortie_neuf + mv.qte_sortie_occasion) > 0
+    GROUP BY p.id, p.code_piece, p.designation
+    ORDER BY total_sorties DESC
+    LIMIT 10
+  `);
+
   // Retourne toutes les données en un seul objet JSON
-  res.json({ totaux, par_atelier, derniers_mouvements, alertes, dernieres_modifications });
+  res.json({ totaux, par_atelier, derniers_mouvements, alertes, dernieres_modifications, evolution, top_sorties });
 };
